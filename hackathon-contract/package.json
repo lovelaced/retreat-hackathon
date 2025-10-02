@@ -1,0 +1,17 @@
+{
+  "name": "hackathon-voting-contract",
+  "version": "0.1.0",
+  "scripts": {
+    "build": "./build.sh",
+    "deploy:paseo": "ts-node deploy_paseo.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.1",
+    "ethers": "^6.15.0"
+  }
+}
