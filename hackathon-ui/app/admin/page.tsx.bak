@@ -1,0 +1,334 @@
+'use client'
+
+import { useState } from 'react'
+import { useAccount } from 'wagmi'
+import { useHackathonContract } from '@/hooks/useHackathonContract'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Badge } from '@/components/ui/badge'
+import { Skeleton } from '@/components/ui/skeleton'
+import { AlertCircle, UserPlus, UserMinus, AlertTriangle, Shield } from 'lucide-react'
+import { isAddress } from 'viem'
+
+export default function AdminPage() {
+  const { address } = useAccount()
+  const {
+    useIsOwner,
+    useGetAllOrganizers,
+    useGetAllProjects,
+    addOrganizer,
+    removeOrganizer,
+    clearVotes,
+  } = useHackathonContract()
+
+  const isOwner = useIsOwner()
+  const { data: organizers, isLoading: organizersLoading } = useGetAllOrganizers()
+  const { data: projects } = useGetAllProjects()
+
+  const [newOrganizerAddress, setNewOrganizerAddress] = useState('')
+  const [isAddingOrganizer, setIsAddingOrganizer] = useState(false)
+  const [removingAddress, setRemovingAddress] = useState<string | null>(null)
+  const [clearingProjectId, setClearingProjectId] = useState<number | null>(null)
+
+  const handleAddOrganizer = async (e: React.FormEvent) => {
+    e.preventDefault()
+
+    if (!isAddress(newOrganizerAddress)) {
+      return
+    }
+
+    setIsAddingOrganizer(true)
+    try {
+      await addOrganizer(newOrganizerAddress as `0x${string}`)
+      setNewOrganizerAddress('')
+    } finally {
+      setIsAddingOrganizer(false)
+    }
+  }
+
+  const handleRemoveOrganizer = async (organizerAddress: string) => {
+    setRemovingAddress(organizerAddress)
+    try {
+      await removeOrganizer(organizerAddress as `0x${string}`)
+    } finally {
+      setRemovingAddress(null)
+    }
+  }
+
+  const handleClearVotes = async (projectId: number) => {
+    setClearingProjectId(projectId)
+    try {
+      await clearVotes(projectId)
+    } finally {
+      setClearingProjectId(null)
+    }
+  }
+
+  // Access check
+  if (!address) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <Card className="bg-background-elevated border-error max-w-md">
+            <CardHeader>
+              <div className="flex items-center gap-2 text-error">
+                <AlertCircle className="h-5 w-5" />
+                <CardTitle>Wallet Not Connected</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <p className="text-gray-300">
+                Please connect your wallet to access the admin panel.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    )
+  }
+
+  if (!isOwner) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <Card className="bg-background-elevated border-error max-w-md">
+            <CardHeader>
+              <div className="flex items-center gap-2 text-error">
+                <AlertCircle className="h-5 w-5" />
+                <CardTitle>Access Denied</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <p className="text-gray-300">
+                You must be the contract owner to access this page.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    )
+  }
+
+  const totalProjects = projects?.length || 0
+  const totalVotes = projects?.reduce((sum, p) => sum + Number(p.votes), 0) || 0
+  const totalOrganizers = organizers?.length || 0
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      {/* Header */}
+      <div className="mb-8">
+        <div className="flex items-center gap-2 mb-2">
+          <Shield className="h-8 w-8 text-neon-pink" />
+          <h1 className="text-3xl md:text-4xl font-bold text-gradient">Admin Panel</h1>
+        </div>
+        <p className="text-gray-300">System administration and emergency controls</p>
+      </div>
+
+      {/* System Stats */}
+      <div className="grid gap-4 md:grid-cols-3 mb-8">
+        <Card className="bg-background-elevated border-gray-500">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium text-gray-300">
+              Total Organizers
+            </CardTitle>
+            <UserPlus className="h-4 w-4 text-neon-cyan" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-neon-lime">{totalOrganizers}</div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-background-elevated border-gray-500">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium text-gray-300">
+              Total Projects
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-neon-lime">{totalProjects}</div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-background-elevated border-gray-500">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium text-gray-300">
+              Total Votes
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-neon-lime">{totalVotes}</div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-8 lg:grid-cols-2">
+        {/* Organizer Management */}
+        <Card className="bg-background-elevated border-gray-500">
+          <CardHeader>
+            <CardTitle className="text-neon-lime">Organizer Management</CardTitle>
+            <CardDescription className="text-gray-300">
+              Add or remove organizers who can manage projects
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {/* Add Organizer Form */}
+            <form onSubmit={handleAddOrganizer} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="organizer-address" className="text-gray-200">
+                  Add Organizer Address
+                </Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="organizer-address"
+                    value={newOrganizerAddress}
+                    onChange={(e) => setNewOrganizerAddress(e.target.value)}
+                    placeholder="0x..."
+                    className="bg-background border-gray-500 text-foreground"
+                  />
+                  <Button
+                    type="submit"
+                    disabled={
+                      isAddingOrganizer || !newOrganizerAddress || !isAddress(newOrganizerAddress)
+                    }
+                    className="bg-neon-pink hover:bg-neon-pink/90 text-white"
+                  >
+                    <UserPlus className="h-4 w-4" />
+                  </Button>
+                </div>
+                {newOrganizerAddress && !isAddress(newOrganizerAddress) && (
+                  <p className="text-xs text-error">Invalid Ethereum address</p>
+                )}
+              </div>
+            </form>
+
+            {/* Organizers List */}
+            <div className="space-y-2">
+              <Label className="text-gray-200">Current Organizers</Label>
+              {organizersLoading ? (
+                <div className="space-y-2">
+                  {[1, 2].map((i) => (
+                    <Skeleton key={i} className="h-12 w-full" />
+                  ))}
+                </div>
+              ) : !organizers || organizers.length === 0 ? (
+                <p className="text-sm text-gray-400 py-4">No organizers added yet</p>
+              ) : (
+                <div className="space-y-2">
+                  {organizers.map((organizer) => {
+                    const isRemoving = removingAddress === organizer
+                    return (
+                      <div
+                        key={organizer}
+                        className="flex items-center justify-between p-3 rounded-lg border border-gray-500"
+                      >
+                        <code className="text-sm text-gray-300 font-mono truncate">
+                          {organizer}
+                        </code>
+                        <Button
+                          onClick={() => handleRemoveOrganizer(organizer)}
+                          disabled={isRemoving}
+                          variant="outline"
+                          size="sm"
+                          className="border-error text-error hover:bg-error/10 ml-2"
+                        >
+                          <UserMinus className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Emergency Controls */}
+        <Card className="bg-background-elevated border-error/50">
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-error" />
+              <CardTitle className="text-error">Emergency Controls</CardTitle>
+            </div>
+            <CardDescription className="text-gray-300">
+              Use these controls with caution - actions cannot be undone
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label className="text-gray-200">Clear Project Votes</Label>
+              <p className="text-xs text-gray-400 mb-3">
+                Remove all votes from a specific project
+              </p>
+
+              {!projects || projects.length === 0 ? (
+                <p className="text-sm text-gray-400">No projects available</p>
+              ) : (
+                <div className="space-y-2">
+                  {projects.map((project) => {
+                    const projectId = Number(project.id)
+                    const metadata = JSON.parse(project.metadata)
+                    const isClearing = clearingProjectId === projectId
+
+                    return (
+                      <div
+                        key={projectId}
+                        className="flex items-center justify-between p-3 rounded-lg border border-gray-500"
+                      >
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-gray-200 truncate">
+                            {metadata.name}
+                          </p>
+                          <p className="text-xs text-gray-400">
+                            {Number(project.votes)} votes
+                          </p>
+                        </div>
+                        <Button
+                          onClick={() => handleClearVotes(projectId)}
+                          disabled={isClearing || Number(project.votes) === 0}
+                          variant="outline"
+                          size="sm"
+                          className="border-error text-error hover:bg-error/10 ml-2"
+                        >
+                          {isClearing ? 'Clearing...' : 'Clear Votes'}
+                        </Button>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Contract Info */}
+      <Card className="bg-background-elevated border-gray-500 mt-8">
+        <CardHeader>
+          <CardTitle className="text-neon-lime">Contract Information</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+            <Label className="text-gray-400 min-w-[140px]">Contract Address:</Label>
+            <code className="text-sm text-neon-cyan font-mono break-all">
+              {process.env.NEXT_PUBLIC_CONTRACT_ADDRESS}
+            </code>
+          </div>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+            <Label className="text-gray-400 min-w-[140px]">Owner Address:</Label>
+            <code className="text-sm text-neon-cyan font-mono break-all">
+              {process.env.NEXT_PUBLIC_OWNER_ADDRESS}
+            </code>
+          </div>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+            <Label className="text-gray-400 min-w-[140px]">Network:</Label>
+            <Badge className="bg-neon-pink/20 border-neon-pink text-neon-pink w-fit">
+              {process.env.NEXT_PUBLIC_NETWORK?.toUpperCase()} TestNet
+            </Badge>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}

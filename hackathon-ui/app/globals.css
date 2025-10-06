@@ -1,0 +1,519 @@
+@import "tailwindcss";
+@import '@rainbow-me/rainbowkit/styles.css';
+
+@theme inline {
+  /* ====================================
+     BRAND COLORS (Constant)
+     ==================================== */
+  --neon-pink: #FF2670;
+  --neon-lime: #E4FF07;
+  --neon-cyan: #07FFFF;
+
+  /* ====================================
+     LIGHT MODE (Default)
+     ==================================== */
+
+  /* Backgrounds */
+  --color-background: #FAFAFA;
+  --color-surface: #FFFFFF;
+  --color-surface-elevated: #FFFFFF;
+  --color-surface-sunken: #F5F5F5;
+
+  /* Text */
+  --color-foreground: #0A0A0A;
+  --color-text-primary: #171717;
+  --color-text-secondary: #525252;
+  --color-text-tertiary: #737373;
+
+  /* Borders */
+  --color-border: #E5E5E5;
+  --color-border-hover: #D4D4D4;
+
+  /* Accents - Muted for light mode */
+  --color-pink: rgba(255, 38, 112, 0.9);
+  --color-pink-hover: rgba(255, 38, 112, 1);
+  --color-pink-bg: rgba(255, 38, 112, 0.08);
+  --color-pink-border: rgba(255, 38, 112, 0.3);
+
+  --color-lime: #E4FF07;
+  --color-lime-hover: #EAFF40;
+  --color-lime-bg: rgba(228, 255, 7, 0.12);
+  --color-lime-border: rgba(228, 255, 7, 0.5);
+
+  --color-cyan: #006B6B;
+  --color-cyan-hover: #005555;
+  --color-cyan-bg: rgba(7, 255, 255, 0.08);
+  --color-cyan-border: rgba(7, 255, 255, 0.3);
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.16);
+  --shadow-pink: 0 8px 32px rgba(255, 38, 112, 0.2);
+  --shadow-cyan: 0 8px 32px rgba(7, 255, 255, 0.2);
+
+  /* Typography */
+  --font-display: ui-sans-serif, system-ui, sans-serif;
+  --font-body: ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', monospace;
+
+  /* Spacing (Based on 4px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+
+  /* Radii */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 2rem;
+  --radius-full: 9999px;
+
+  /* Semantic Tokens */
+  --color-primary: var(--color-pink);
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: var(--color-surface-elevated);
+  --color-muted: var(--color-surface-sunken);
+  --color-accent: var(--color-pink);
+  --color-destructive: #DC2626;
+  --color-success: var(--color-lime);
+  --color-warning: #F59E0B;
+  --color-info: var(--color-cyan);
+
+  --radius: var(--radius-lg);
+}
+
+.dark {
+  /* ====================================
+     DARK MODE (Override)
+     ==================================== */
+
+  /* Backgrounds */
+  --color-background: #0A0A0F;
+  --color-surface: #14141F;
+  --color-surface-elevated: #1A1A28;
+  --color-surface-sunken: #0A0A0A;
+
+  /* Text */
+  --color-foreground: #FAFAFA;
+  --color-text-primary: #F5F5F7;
+  --color-text-secondary: #B0B0BB;
+  --color-text-tertiary: #808090;
+
+  /* Borders */
+  --color-border: #2E2E38;
+  --color-border-hover: #404050;
+
+  /* Accents - Full intensity */
+  --color-pink: #FF2670;
+  --color-pink-hover: #FF4D8C;
+  --color-pink-bg: rgba(255, 38, 112, 0.12);
+  --color-pink-border: rgba(255, 38, 112, 0.4);
+
+  --color-lime: #E4FF07;
+  --color-lime-hover: #EAFF40;
+  --color-lime-bg: rgba(228, 255, 7, 0.12);
+  --color-lime-border: rgba(228, 255, 7, 0.4);
+
+  --color-cyan: #07FFFF;
+  --color-cyan-hover: #40FFFF;
+  --color-cyan-bg: rgba(7, 255, 255, 0.12);
+  --color-cyan-border: rgba(7, 255, 255, 0.4);
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.7);
+  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.8);
+  --shadow-pink: 0 0 40px rgba(255, 38, 112, 0.5);
+  --shadow-cyan: 0 0 40px rgba(7, 255, 255, 0.4);
+
+  --color-destructive: #EF4444;
+}
+
+/* ====================================
+   BASE STYLES
+   ==================================== */
+
+* {
+  @apply border-border;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-body);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ====================================
+   TYPOGRAPHY CLASSES
+   ==================================== */
+
+.text-display {
+  font-size: clamp(3rem, 8vw, 7rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+.text-hero {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.text-h1 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.text-h2 {
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.text-body-lg {
+  font-size: 1.125rem;
+  line-height: 1.75;
+}
+
+/* ====================================
+   GRADIENT UTILITIES
+   ==================================== */
+
+.gradient-primary {
+  background: linear-gradient(135deg, var(--neon-pink) 0%, var(--neon-cyan) 100%);
+}
+
+.gradient-mesh {
+  background:
+    radial-gradient(at 20% 30%, rgba(255, 38, 112, 0.15) 0px, transparent 50%),
+    radial-gradient(at 80% 70%, rgba(7, 255, 255, 0.15) 0px, transparent 50%),
+    radial-gradient(at 50% 50%, rgba(228, 255, 7, 0.1) 0px, transparent 50%);
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, var(--neon-pink) 0%, var(--neon-cyan) 50%, var(--neon-lime) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  background-size: 200% 200%;
+}
+
+.gradient-border {
+  position: relative;
+}
+
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(135deg, var(--neon-pink), var(--neon-cyan), var(--neon-lime));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.gradient-border:hover::before {
+  opacity: 1;
+}
+
+/* ====================================
+   GLASS EFFECTS
+   ==================================== */
+
+.glass {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dark .glass {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-strong {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.dark .glass-strong {
+  background: rgba(20, 20, 31, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* ====================================
+   CUSTOM SCROLLBAR
+   ==================================== */
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-surface-sunken);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-hover);
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-surface-sunken);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-pink);
+}
+
+/* ====================================
+   ANIMATIONS
+   ==================================== */
+
+@keyframes gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes glow-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 20px var(--color-pink-bg),
+      0 0 40px var(--color-pink-bg);
+  }
+  50% {
+    box-shadow:
+      0 0 30px var(--color-pink),
+      0 0 60px var(--color-pink-bg);
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient-shift 8s ease infinite;
+}
+
+.animate-shimmer {
+  animation: shimmer 2s ease-in-out infinite;
+}
+
+.animate-glow {
+  animation: glow-pulse 3s ease-in-out infinite;
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* ====================================
+   FOCUS STATES
+   ==================================== */
+
+*:focus-visible {
+  outline: 2px solid var(--color-pink);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ====================================
+   ACCESSIBILITY
+   ==================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ====================================
+   SELECTION
+   ==================================== */
+
+::selection {
+  background: var(--color-pink-bg);
+  color: var(--color-text-primary);
+}
+
+.dark ::selection {
+  background: var(--color-pink);
+  color: white;
+}
+
+/* ====================================
+   RAINBOWKIT CUSTOMIZATION
+   ==================================== */
+
+/* Hide avatar */
+[data-rk] img[alt=""] {
+  display: none;
+}
+
+/* Enhance glassmorphism on RainbowKit modals */
+[data-rk] [role="dialog"] {
+  backdrop-filter: blur(20px) saturate(180%) !important;
+}
+
+/* Better connect button styling */
+[data-rk] button[data-testid="rk-connect-button"] {
+  backdrop-filter: blur(12px);
+  border-radius: 16px !important;
+}
+
+/* ====================================
+   TOAST CUSTOMIZATION
+   ==================================== */
+
+[data-sonner-toast] {
+  background: var(--color-surface-elevated) !important;
+  border: 1px solid var(--color-border) !important;
+  color: var(--color-foreground) !important;
+  box-shadow: var(--shadow-lg) !important;
+}
+
+[data-sonner-toast][data-type="success"] {
+  border-color: var(--color-lime-border) !important;
+}
+
+[data-sonner-toast][data-type="success"] [data-icon] {
+  color: var(--color-lime) !important;
+}
+
+[data-sonner-toast][data-type="error"] {
+  border-color: var(--color-destructive) !important;
+}
+
+[data-sonner-toast][data-type="error"] [data-icon] {
+  color: var(--color-destructive) !important;
+}
+
+[data-sonner-toast][data-type="info"] {
+  border-color: var(--color-cyan-border) !important;
+}
+
+[data-sonner-toast][data-type="info"] [data-icon] {
+  color: var(--color-cyan) !important;
+}
+
+/* ====================================
+   UTILITY CLASSES
+   ==================================== */
+
+.neon-glow-pink {
+  box-shadow:
+    0 0 20px var(--color-pink-bg),
+    0 0 40px var(--color-pink-bg),
+    0 0 60px var(--color-pink-bg);
+}
+
+.dark .neon-glow-pink {
+  box-shadow:
+    0 0 20px rgba(255, 38, 112, 0.3),
+    0 0 40px rgba(255, 38, 112, 0.2),
+    0 0 60px rgba(255, 38, 112, 0.1);
+}
+
+.neon-glow-cyan {
+  box-shadow:
+    0 0 20px var(--color-cyan-bg),
+    0 0 40px var(--color-cyan-bg);
+}
+
+.dark .neon-glow-cyan {
+  box-shadow:
+    0 0 20px rgba(7, 255, 255, 0.3),
+    0 0 40px rgba(7, 255, 255, 0.2);
+}
+
+/* Card hover lift effect */
+.card-hover {
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-xl);
+}
+
+/* Premium button */
+.btn-premium {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-pink);
+  color: white;
+  font-weight: 600;
+  padding: 0.625rem 1.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-lg);
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.btn-premium:hover {
+  background: var(--color-pink-hover);
+  box-shadow: var(--shadow-pink);
+  transform: translateY(-2px);
+}
+
+.btn-premium::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s ease;
+}
+
+.btn-premium:hover::before {
+  left: 100%;
+}
