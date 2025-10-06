@@ -285,8 +285,7 @@ fn get_all_organizers() -> Vec<[u8; 20]> {
 }
 
 fn add_project(metadata: Vec<u8>) -> u32 {
-    let origin = get_origin();
-    assert!(is_organizer(origin), "NOT_ORGANIZER");
+    // Anyone can add a project
     assert!(metadata.len() > 0, "EMPTY_METADATA");
     assert!(metadata.len() <= 512, "METADATA_TOO_LONG");
 
